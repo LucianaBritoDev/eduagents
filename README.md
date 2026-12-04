@@ -8,7 +8,7 @@ O EduAgents é um sistema multiagente desenvolvido para auxiliar estudantes na o
 
 Utilizando o n8n como agente orquestrador, o sistema analisa informações fornecidas pelo usuário, determina prioridades, gera cronogramas personalizados e oferece recomendações para melhorar a organização e a produtividade acadêmica.
 
-Este projeto foi desenvolvido como atividade prática da disciplina de Sistemas Multiagentes.
+Este projeto foi desenvolvido como uma atividade extra para o curso de Desenvolvimento  com IA da Kodie Academy. 
 
 ---
 
