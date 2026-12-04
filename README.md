@@ -2,7 +2,7 @@
 
 Sistema Multiagente para Organização Inteligente de Atividades Acadêmicas.
 
-## 📖 Sobre o Projeto
+## 📖 Sobre o projeto:
 
 O EduAgents é um sistema multiagente desenvolvido para auxiliar estudantes na organização de atividades acadêmicas, como provas, trabalhos, seminários e projetos.
 
@@ -12,7 +12,7 @@ Este projeto foi desenvolvido como atividade prática da disciplina de Sistemas 
 
 ---
 
-## 🎯 Problema
+## 🎯 Problema:
 
 Estudantes frequentemente precisam lidar com diversas atividades simultaneamente e nem sempre conseguem identificar quais tarefas devem receber mais atenção.
 
@@ -20,7 +20,7 @@ A falta de priorização adequada pode resultar em atrasos, sobrecarga de trabal
 
 ---
 
-## 💡 Solução
+## 💡 Solução:
 
 O EduAgents automatiza o processo de planejamento acadêmico por meio de agentes especializados que colaboram para:
 
@@ -32,7 +32,7 @@ O EduAgents automatiza o processo de planejamento acadêmico por meio de agentes
 
 ---
 
-## 🏗️ Arquitetura do Sistema
+## 🏗️ Arquitetura do sistema:
 
 ```text
 Manual Trigger
@@ -50,21 +50,21 @@ Resultado Final
 
 ---
 
-## 📸 Demonstração
+## 📸 Demonstração:
 
-### Workflow Completo
+### Workflow completo:
 
 ![Workflow completo do EduAgents](docs/diagramas/01-workflow-completo.png)
 
 Fluxo principal do EduAgents implementado no n8n.
 
-### Execução do Sistema
+### Execução do sistema:
 
 ![Execução completa do sistema EduAgents](docs/diagramas/02-execucao-completa.png)
 
 Execução bem-sucedida do fluxo multiagente, demonstrando a comunicação entre os agentes.
 
-### Resultado Final
+### Resultado final:
 
 ![Resultado final do EduAgents](docs/diagramas/03-resultado-final.png)
 
@@ -72,9 +72,9 @@ Resultado consolidado produzido após a interação entre os agentes.
 
 ---
 
-## 🤖 Agentes Implementados
+## 🤖 Agentes implementados:
 
-### Agente Orquestrador
+### Agente Orquestrador:
 
 Implementado através do n8n.
 
@@ -85,7 +85,7 @@ Responsável por:
 - Consolidar os resultados produzidos;
 - Apresentar a resposta final ao usuário.
 
-### Agente de Priorização
+### Agente de Priorização:
 
 Responsável por:
 
@@ -95,7 +95,7 @@ Responsável por:
 - Calcular pontuação;
 - Definir nível de prioridade.
 
-### Agente de Planejamento
+### Agente de Planejamento:
 
 Responsável por:
 
@@ -104,7 +104,7 @@ Responsável por:
 - Distribuir horas de estudo;
 - Definir dias planejados.
 
-### Agente de Recomendações
+### Agente de Recomendações:
 
 Responsável por:
 
@@ -114,7 +114,7 @@ Responsável por:
 
 ---
 
-## 🔄 Comunicação entre os Agentes
+## 🔄 Comunicação entre os Agentes:
 
 A comunicação ocorre de forma sequencial:
 
@@ -128,7 +128,7 @@ Essa cooperação caracteriza a arquitetura multiagente implementada no sistema.
 
 ---
 
-## 🧪 Exemplo de Entrada
+## 🧪 Exemplo de Entrada:
 
 ```json
 {
@@ -142,7 +142,7 @@ Essa cooperação caracteriza a arquitetura multiagente implementada no sistema.
 
 ---
 
-## ✅ Exemplo de Saída
+## ✅ Exemplo de Saída:
 
 ```json
 {
@@ -164,7 +164,7 @@ Essa cooperação caracteriza a arquitetura multiagente implementada no sistema.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🛠️ Tecnologias utilizadas:
 
 - n8n
 - JavaScript
@@ -173,7 +173,7 @@ Essa cooperação caracteriza a arquitetura multiagente implementada no sistema.
 
 ---
 
-## 📁 Estrutura do Projeto
+## 📁 Estrutura do projeto:
 
 ```text
 eduagents/
@@ -199,7 +199,7 @@ eduagents/
 
 ---
 
-## 🧪 Testes Realizados
+## 🧪 Testes realizados:
 
 O sistema foi testado com diferentes cenários acadêmicos para validar:
 
@@ -217,7 +217,7 @@ docs/testes.md
 
 ---
 
-## ✅ Resultados Obtidos
+## ✅ Resultados obtidos:
 
 O sistema foi capaz de:
 
@@ -229,7 +229,7 @@ O sistema foi capaz de:
 
 ---
 
-## 🚀 Melhorias Futuras
+## 🚀 Melhorias futuras:
 
 - Processamento de múltiplas atividades simultaneamente;
 - Integração com OpenAI ou Gemini;
@@ -239,6 +239,6 @@ O sistema foi capaz de:
 
 ---
 
-## 📄 Licença
+## 📄 Licença:
 
 Projeto desenvolvido para fins acadêmicos e educacionais.
