@@ -1,0 +1,190 @@
+{
+  "name": "EduAgents MVP",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -336
+      ],
+      "id": "e8ceef7c-a507-4abc-9ffd-85f44acc9db0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cba7e90f-a5ea-4c2c-8cc6-11c8f874c542",
+              "name": "atividade",
+              "value": "Trabalho de Banco de Dados",
+              "type": "string"
+            },
+            {
+              "id": "3a44776c-284b-4195-8637-db10c070e0f8",
+              "name": "tipo",
+              "value": "Trabalho",
+              "type": "string"
+            },
+            {
+              "id": "34187bf0-da2c-49dc-b233-535d45b86eb3",
+              "name": "prazo",
+              "value": "2026-12-10",
+              "type": "string"
+            },
+            {
+              "id": "3dc5a6e6-ee21-47ed-88d6-5e8d848c45b4",
+              "name": "horasDisponiveis",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "f9711eea-f911-46c6-a2e4-ee828613b7a6",
+              "name": "dificuldade",
+              "value": "Alta",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -736,
+        -336
+      ],
+      "id": "fa83363a-b17c-4f56-923f-1886f4f0e390",
+      "name": "Dados do Estudante"
+    },
+    {
+      "parameters": {
+        "jsCode": "const atividade = $input.first().json;\n\nconst hoje = new Date();\nconst prazo = new Date(atividade.prazo);\n\nconst diferencaMs = prazo - hoje;\nconst diasRestantes = Math.ceil(\n  diferencaMs / (1000 * 60 * 60 * 24)\n);\n\nlet pontuacao = 0;\n\n// Avaliação por prazo\nif (diasRestantes <= 3) {\n  pontuacao += 3;\n} else if (diasRestantes <= 7) {\n  pontuacao += 2;\n} else {\n  pontuacao += 1;\n}\n\n// Avaliação por dificuldade\nif (atividade.dificuldade === \"Alta\") {\n  pontuacao += 3;\n} else if (atividade.dificuldade === \"Média\") {\n  pontuacao += 2;\n} else {\n  pontuacao += 1;\n}\n\n// Avaliação por tipo\nif (atividade.tipo === \"Prova\") {\n  pontuacao += 3;\n} else if (atividade.tipo === \"Trabalho\") {\n  pontuacao += 2;\n} else {\n  pontuacao += 1;\n}\n\nlet prioridade = \"Baixa\";\n\nif (pontuacao >= 8) {\n  prioridade = \"Alta\";\n} else if (pontuacao >= 5) {\n  prioridade = \"Média\";\n}\n\nreturn [\n  {\n    json: {\n      ...atividade,\n      diasRestantes,\n      pontuacao,\n      prioridade\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        -144
+      ],
+      "id": "3971d3e2-0297-4785-aacd-94ec61b0f578",
+      "name": "Agente de Priorização"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $input.first().json;\n\nconst cronograma = [];\n\nlet diasPlanejados = Math.min(\n  dados.diasRestantes,\n  5\n);\n\nfor (let i = 1; i <= diasPlanejados; i++) {\n  cronograma.push(\n    `Dia ${i} - Estudar ${dados.atividade} (${dados.horasDisponiveis}h)`\n  );\n}\n\nreturn [\n  {\n    json: {\n      ...dados,\n      diasPlanejados,\n      cronograma\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -336,
+        -144
+      ],
+      "id": "ae538948-f8ca-4179-b9c5-791711b9bb82",
+      "name": "Agente de Planejamento"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "includeOtherFields": true,
+        "include": "=all",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        80,
+        32
+      ],
+      "id": "5c429ca6-adf4-4d21-aa64-85d71d226fdf",
+      "name": "Resultado Final"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $input.first().json;\n\nlet recomendacao = \"\";\n\nif (dados.prioridade === \"Alta\") {\n  recomendacao =\n    \"Dedique foco diário à atividade e reserve tempo para revisão.\";\n} else if (dados.prioridade === \"Média\") {\n  recomendacao =\n    \"Distribua o estudo ao longo da semana para evitar acúmulo.\";\n} else {\n  recomendacao =\n    \"Acompanhe a atividade periodicamente e mantenha a organização.\";\n}\n\nreturn [\n  {\n    json: {\n      ...dados,\n      recomendacao\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        -144
+      ],
+      "id": "c4813b2d-788e-497e-aea6-cc50c6d53e76",
+      "name": "Agente de Recomendações"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Dados do Estudante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados do Estudante": {
+      "main": [
+        [
+          {
+            "node": "Agente de Priorização",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Priorização": {
+      "main": [
+        [
+          {
+            "node": "Agente de Planejamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Planejamento": {
+      "main": [
+        [
+          {
+            "node": "Agente de Recomendações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Recomendações": {
+      "main": [
+        [
+          {
+            "node": "Resultado Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7481769a-d9d1-47d9-b693-98c6920abdf4",
+  "meta": {
+    "instanceId": "634520ed52de2bfdd5f2e1cc0715823c14e0e9973c2414b96a7e369f4e299ae6"
+  },
+  "nodeGroups": [],
+  "id": "ufoWXUa6lF34zZif",
+  "tags": []
+}
