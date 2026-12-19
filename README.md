@@ -121,7 +121,7 @@ Resultado produzido pela versão inicial do sistema.
 
 ### 4. Workflow com Inteligência Artificial
 
-![EduAgents com Google Gemini](<img width="1068" height="808" alt="04-workflow-gemini png" src="https://github.com/user-attachments/assets/0339ec7d-a614-43d6-ad84-ae4c60f040e8" />)
+![EduAgents com Google Gemini](docs/diagramas/04-workflow-gemini.png.png)
 
 
 Versão atualizada do EduAgents, incluindo:
