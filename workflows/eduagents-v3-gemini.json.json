@@ -1,0 +1,407 @@
+{
+  "name": "EduAgents MVP",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        -800
+      ],
+      "id": "e8ceef7c-a507-4abc-9ffd-85f44acc9db0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cba7e90f-a5ea-4c2c-8cc6-11c8f874c542",
+              "name": "atividade",
+              "value": "Trabalho de Banco de Dados",
+              "type": "string"
+            },
+            {
+              "id": "3a44776c-284b-4195-8637-db10c070e0f8",
+              "name": "tipo",
+              "value": "Trabalho",
+              "type": "string"
+            },
+            {
+              "id": "34187bf0-da2c-49dc-b233-535d45b86eb3",
+              "name": "prazo",
+              "value": "2026-12-10",
+              "type": "string"
+            },
+            {
+              "id": "3dc5a6e6-ee21-47ed-88d6-5e8d848c45b4",
+              "name": "horasDisponiveis",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "f9711eea-f911-46c6-a2e4-ee828613b7a6",
+              "name": "dificuldade",
+              "value": "Alta",
+              "type": "string"
+            },
+            {
+              "id": "def13f37-950f-45ed-867f-9bb3d6072f41",
+              "name": "dataReferencia",
+              "value": "2026-12-02",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -704,
+        -800
+      ],
+      "id": "fa83363a-b17c-4f56-923f-1886f4f0e390",
+      "name": "Dados do Estudante"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// EDUAGENTS - AGENTE DE PRIORIZAÇÃO\n// ==========================================\n\n// 1. RECEBER OS DADOS DO ESTUDANTE\n\nconst atividade = $input.first().json;\n\n\n// 2. CONFIGURAR DATA E FUSO HORÁRIO\n\nconst fusoHorario = \"America/Fortaleza\";\n\n// Obtém a data atual do sistema\nconst partesHoje = new Intl.DateTimeFormat(\"en-US\", {\n  timeZone: fusoHorario,\n  year: \"numeric\",\n  month: \"2-digit\",\n  day: \"2-digit\"\n}).formatToParts(new Date());\n\nconst obterParte = (tipo) =>\n  Number(partesHoje.find(p => p.type === tipo).value);\n\nconst anoAtual = obterParte(\"year\");\nconst mesAtual = obterParte(\"month\");\nconst diaAtual = obterParte(\"day\");\n\nconst dataSistema =\n  `${anoAtual}-${String(mesAtual).padStart(2, \"0\")}-${String(diaAtual).padStart(2, \"0\")}`;\n\n// Usa a data de referência quando informada.\n// Caso contrário, utiliza a data atual do sistema.\n\nconst dataHoje = atividade.dataReferencia || dataSistema;\n\n\n// 3. VALIDAR AS DATAS\n\nfunction converterData(data, nomeCampo) {\n\n  if (\n    typeof data !== \"string\" ||\n    !/^\\d{4}-\\d{2}-\\d{2}$/.test(data)\n  ) {\n    throw new Error(\n      `${nomeCampo} inválida. Use o formato AAAA-MM-DD.`\n    );\n  }\n\n  const [ano, mes, dia] = data.split(\"-\").map(Number);\n\n  const dataUTC = Date.UTC(ano, mes - 1, dia);\n\n  const verificacao = new Date(dataUTC);\n\n  if (\n    verificacao.getUTCFullYear() !== ano ||\n    verificacao.getUTCMonth() !== mes - 1 ||\n    verificacao.getUTCDate() !== dia\n  ) {\n    throw new Error(\n      `${nomeCampo} contém uma data inexistente.`\n    );\n  }\n\n  return dataUTC;\n}\n\nconst hojeUTC = converterData(dataHoje, \"Data de referência\");\n\nconst prazoUTC = converterData(\n  atividade.prazo,\n  \"Prazo da atividade\"\n);\n\n\n// 4. CALCULAR DIAS RESTANTES\n\nconst diferencaMs = prazoUTC - hojeUTC;\n\nconst diasCalculados = Math.round(\n  diferencaMs / (1000 * 60 * 60 * 24)\n);\n\n// Verificar se a atividade está atrasada\nconst atrasada = diasCalculados < 0;\n\n// Impedir dias restantes negativos\nconst diasRestantes = Math.max(\n  0,\n  diasCalculados\n);\n\n// Calcular quantidade de dias em atraso\nconst diasAtraso = Math.max(\n  0,\n  -diasCalculados\n);\n\n\n// 5. CALCULAR PONTUAÇÃO\n\nlet pontuacao = 0;\n\n\n// Avaliação pelo prazo\n\nif (atrasada) {\n\n  pontuacao += 5;\n\n} else if (diasRestantes <= 3) {\n\n  pontuacao += 3;\n\n} else if (diasRestantes <= 7) {\n\n  pontuacao += 2;\n\n} else {\n\n  pontuacao += 1;\n\n}\n\n\n// Avaliação pela dificuldade\n\nif (atividade.dificuldade === \"Alta\") {\n\n  pontuacao += 3;\n\n} else if (atividade.dificuldade === \"Média\") {\n\n  pontuacao += 2;\n\n} else {\n\n  pontuacao += 1;\n\n}\n\n\n// Avaliação pelo tipo da atividade\n\nif (atividade.tipo === \"Prova\") {\n\n  pontuacao += 3;\n\n} else if (atividade.tipo === \"Trabalho\") {\n\n  pontuacao += 2;\n\n} else {\n\n  pontuacao += 1;\n\n}\n\n\n// 6. DEFINIR PRIORIDADE\n\nlet prioridade = \"Baixa\";\n\nif (pontuacao >= 8) {\n\n  prioridade = \"Alta\";\n\n} else if (pontuacao >= 5) {\n\n  prioridade = \"Média\";\n\n}\n\n\n// 7. RETORNAR RESULTADO PARA OS PRÓXIMOS AGENTES\n\nreturn [\n  {\n    json: {\n      ...atividade,\n\n      dataHoje,\n\n      diasRestantes,\n\n      diasAtraso,\n\n      atrasada,\n\n      pontuacao,\n\n      prioridade\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -800
+      ],
+      "id": "3971d3e2-0297-4785-aacd-94ec61b0f578",
+      "name": "Agente de Priorização"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $input.first().json;\n\nconst cronograma = [];\n\nlet diasPlanejados = 0;\n\nif (dados.atrasada) {\n  diasPlanejados = 1;\n\n  cronograma.push(\n    `URGENTE - Resolver ${dados.atividade} hoje (${dados.horasDisponiveis}h)`\n  );\n} else {\n  diasPlanejados = Math.min(\n    dados.diasRestantes,\n    5\n  );\n\n  for (let i = 1; i <= diasPlanejados; i++) {\n    cronograma.push(\n      `Dia ${i} - Estudar ${dados.atividade} (${dados.horasDisponiveis}h)`\n    );\n  }\n}\n\nreturn [\n  {\n    json: {\n      ...dados,\n      diasPlanejados,\n      cronograma\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -416
+      ],
+      "id": "ae538948-f8ca-4179-b9c5-791711b9bb82",
+      "name": "Agente de Planejamento"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "includeOtherFields": true,
+        "include": "=all",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1200,
+        -416
+      ],
+      "id": "5c429ca6-adf4-4d21-aa64-85d71d226fdf",
+      "name": "Resultado Final"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $input.first().json;\n\nlet recomendacao = \"\";\n\nif (dados.atrasada) {\n  recomendacao =\n    \"A atividade está atrasada. Priorize sua conclusão imediatamente.\";\n} else if (dados.prioridade === \"Alta\") {\n  recomendacao =\n    \"Prioridade alta. Reserve horários fixos de estudo diariamente.\";\n} else if (dados.cargaEstudo === \"Intensa\") {\n  recomendacao =\n    \"Planeje pausas regulares para evitar sobrecarga.\";\n} else if (dados.cargaEstudo === \"Moderada\") {\n  recomendacao =\n    \"Distribua o estudo ao longo da semana para manter a produtividade.\";\n} else {\n  recomendacao =\n    \"Use o tempo disponível para revisão e aprofundamento do conteúdo.\";\n}\n\nreturn [\n  {\n    json: {\n      ...dados,\n      recomendacao\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        -416
+      ],
+      "id": "c4813b2d-788e-497e-aea6-cc50c6d53e76",
+      "name": "Agente de Recomendações"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dados = $input.first().json;\n\nlet cargaEstudo = \"\";\n\nif (dados.horasDisponiveis <= 2) {\n  cargaEstudo = \"Leve\";\n} else if (dados.horasDisponiveis <= 5) {\n  cargaEstudo = \"Moderada\";\n} else {\n  cargaEstudo = \"Intensa\";\n}\n\nreturn [\n  {\n    json: {\n      ...dados,\n      cargaEstudo\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -416
+      ],
+      "id": "0bf7f3ba-c6a1-40df-a884-f7ebf46d4176",
+      "name": "Agente de Carga de Trabalho"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Você é um especialista em planejamento acadêmico.\n\nAnalise exclusivamente os dados fornecidos abaixo.\n\nATIVIDADE:\nNome: {{ $json.atividade }}\nTipo: {{ $json.tipo }}\nDificuldade: {{ $json.dificuldade }}\nPrazo: {{ $json.prazo }}\nDias restantes: {{ $json.diasRestantes }}\nAtividade atrasada: {{ $json.atrasada }}\nPrioridade calculada: {{ $json.prioridade }}\n\nREGRAS:\n\n1. Utilize exatamente a quantidade de dias restantes informada.\n2. Não invente datas, prazos ou informações.\n3. Considere a prioridade calculada pelo sistema.\n4. Avalie a dificuldade e a urgência da atividade.\n5. Justifique sua análise de forma objetiva.\n6. Responda em português brasileiro.\n\nRetorne apenas um JSON válido:\n\n{\n  \"prioridadeIA\": \"Alta, Média ou Baixa\",\n  \"urgencia\": \"Alta, Média ou Baixa\",\n  \"justificativa\": \"Explicação baseada nos dados fornecidos.\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        -1056
+      ],
+      "id": "8cbe9c65-fb78-4378-9ffe-32c559f591fe",
+      "name": "Agente IA Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "GNc35xZgL6VoxWPX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const respostaGemini = $json.content.parts[0].text;\n\nlet prioridadeIA = \"\";\nlet urgencia = \"\";\nlet justificativa = \"\";\n\ntry {\n  const jsonIA = JSON.parse(respostaGemini);\n\n  prioridadeIA = jsonIA.prioridadeIA || \"\";\n  urgencia = jsonIA.urgencia || \"\";\n  justificativa = jsonIA.justificativa || \"\";\n} catch (error) {\n  justificativa = respostaGemini;\n}\n\nreturn {\n  prioridadeIA,\n  urgencia,\n  justificativa,\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -1056
+      ],
+      "id": "a10ddf07-cfd9-45db-9ff4-5e685af7102f",
+      "name": "Agente de Integração IA"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {
+          "clashHandling": {
+            "values": {
+              "resolveClash": "preferInput1"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        -416
+      ],
+      "id": "73853f45-44fc-471d-a279-d9cb5bb84f8f",
+      "name": "Consolidação de Dados IA"
+    },
+    {
+      "parameters": {
+        "content": "📥 01 | Entrada de Dados.",
+        "height": 320,
+        "width": 720,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1216,
+        -912
+      ],
+      "typeVersion": 1,
+      "id": "b04e9e3a-c148-4a58-93e6-1576f35c1c3f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "🧠 02 | Análise e Inteligência Artificial\n\nEsta etapa analisa a prioridade das atividades acadêmicas e utiliza o Google Gemini para gerar avaliações inteligentes, níveis de urgência e justificativas personalizadas.",
+        "height": 576,
+        "width": 864,
+        "color": "#734D84"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        -1168
+      ],
+      "typeVersion": 1,
+      "id": "a035e616-f303-4d37-b043-129a745110f6",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "🔄 03 | Consolidação de Dados\n\nEsta etapa combina os dados originais da atividade acadêmica com a análise produzida pelo Gemini, reunindo todas as informações para os próximos agentes.",
+        "height": 352,
+        "width": 400,
+        "color": "#F4D848"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -384,
+        -528
+      ],
+      "typeVersion": 1,
+      "id": "6ec06160-8bde-46c0-b59d-cc949f4057ab",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "📚 04 | Planejamento e Recomendações\n\nEsta etapa transforma as prioridades identificadas em um cronograma de estudos, avalia a carga de trabalho e gera recomendações personalizadas para o estudante.",
+        "height": 352,
+        "width": 832,
+        "color": "#45B07E"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        -528
+      ],
+      "typeVersion": 1,
+      "id": "68d84631-4ab3-4607-98d6-0f027ef97a56",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "✅ 05 | Resultado Final\n\nEsta etapa consolida os resultados produzidos pelos agentes e apresenta ao estudante a prioridade da atividade, a análise do Gemini, o cronograma de estudos e as recomendações personalizadas.",
+        "height": 352,
+        "width": 512,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        976,
+        -528
+      ],
+      "typeVersion": 1,
+      "id": "59c274ac-68c5-433c-bb0d-6f337a3164ce",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Dados do Estudante",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados do Estudante": {
+      "main": [
+        [
+          {
+            "node": "Agente de Priorização",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Priorização": {
+      "main": [
+        [
+          {
+            "node": "Consolidação de Dados IA",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agente IA Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Planejamento": {
+      "main": [
+        [
+          {
+            "node": "Agente de Carga de Trabalho",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Recomendações": {
+      "main": [
+        [
+          {
+            "node": "Resultado Final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Carga de Trabalho": {
+      "main": [
+        [
+          {
+            "node": "Agente de Recomendações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente IA Gemini": {
+      "main": [
+        [
+          {
+            "node": "Agente de Integração IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de Integração IA": {
+      "main": [
+        [
+          {
+            "node": "Consolidação de Dados IA",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Consolidação de Dados IA": {
+      "main": [
+        [
+          {
+            "node": "Agente de Planejamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ebff9c9a-a4b3-46e2-994c-25049a13e1f6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "634520ed52de2bfdd5f2e1cc0715823c14e0e9973c2414b96a7e369f4e299ae6"
+  },
+  "nodeGroups": [],
+  "id": "ufoWXUa6lF34zZif",
+  "tags": []
+}
